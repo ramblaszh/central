@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MADISA Central REST API v1 - ES</title>
+  <style>
+    :root {
+      --ink: #172033;
+      --muted: #4f5d75;
+      --line: #cfd7e3;
+      --panel: #f5f7fb;
+      --accent: #0f5fbf;
+      --accent-soft: #eaf2ff;
+      --ok: #146c43;
+      --warn: #8a4b00;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: white;
+      font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.45;
+      font-size: 11pt;
+    }
+
+    main {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 32px 40px 56px;
+    }
+
+    h1,
+    h2,
+    h3 {
+      margin: 0 0 10px;
+      line-height: 1.2;
+    }
+
+    h1 {
+      font-size: 27pt;
+      letter-spacing: -0.02em;
+    }
+
+    h2 {
+      margin-top: 28px;
+      padding-bottom: 6px;
+      border-bottom: 2px solid var(--line);
+      font-size: 16pt;
+    }
+
+    h3 {
+      margin-top: 20px;
+      font-size: 12.5pt;
+    }
+
+    p,
+    li {
+      color: var(--ink);
+    }
+
+    .lede {
+      margin: 14px 0 0;
+      font-size: 12pt;
+      color: var(--muted);
+      max-width: 54rem;
+    }
+
+    .meta {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin: 24px 0 8px;
+    }
+
+    .card {
+      padding: 14px 16px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      border-radius: 10px;
+    }
+
+    .card strong {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 9.5pt;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+
+    .banner {
+      margin: 18px 0 0;
+      padding: 14px 16px;
+      border-left: 4px solid var(--accent);
+      background: var(--accent-soft);
+      border-radius: 6px;
+    }
+
+    code,
+    pre,
+    .mono {
+      font-family: Consolas, "Courier New", monospace;
+    }
+
+    pre {
+      margin: 10px 0 16px;
+      padding: 14px 16px;
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fbfcfe;
+      font-size: 9.7pt;
+      line-height: 1.4;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0 18px;
+    }
+
+    th,
+    td {
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      vertical-align: top;
+      text-align: left;
+    }
+
+    th {
+      background: var(--panel);
+      font-size: 9.5pt;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: white;
+      font-size: 9pt;
+      white-space: nowrap;
+    }
+
+    .ok {
+      color: var(--ok);
+    }
+
+    .warn {
+      color: var(--warn);
+    }
+
+    ul {
+      margin-top: 8px;
+      padding-left: 22px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .footer {
+      margin-top: 34px;
+      color: var(--muted);
+      font-size: 9.5pt;
+    }
+
+    @page {
+      size: A4;
+      margin: 16mm;
+    }
+
+    @media print {
+      main {
+        max-width: none;
+        padding: 0;
+      }
+
+      h2,
+      h3,
+      tr,
+      pre,
+      .card,
+      .banner {
+        break-inside: avoid;
+      }
+    }
+
+    @media (max-width: 760px) {
+      main {
+        padding: 24px;
+      }
+
+      .meta,
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>MADISA Central REST API v1</h1>
+
+    <div class="meta">
+      <section class="card">
+        <strong>Version de API</strong>
+        <div>Superficie OpenAPI 3.0.3, version de especificacion 1.0.0</div>
+      </section>
+      <section class="card">
+        <strong>Patron base</strong>
+        <div class="mono">http://&lt;host&gt;:&lt;port&gt;/api/v1</div>
+      </section>
+    </div>
+
+    <div class="banner">
+      Cada clave de API REST esta asociada a un unico cliente de Central. Una clave valida solo puede leer o modificar
+      la base de datos maestra de ese cliente, y unicamente para los metodos HTTP concedidos en cada recurso.
+    </div>
+
+    <h2>Endpoints de documentacion</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Endpoint</th>
+          <th>Metodo</th>
+          <th>Aut.</th>
+          <th>Finalidad</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="mono">/api/v1/swagger.json</td>
+          <td>GET</td>
+          <td>No</td>
+          <td>Devuelve la especificacion JSON de OpenAPI generada.</td>
+        </tr>
+        <tr>
+          <td class="mono">/api/v1/docs</td>
+          <td>GET</td>
+          <td>No</td>
+          <td>Devuelve una pagina Swagger UI publicada y conectada a la especificacion OpenAPI local.</td>
+        </tr>
+        <tr>
+          <td class="mono">/api/v1/contract</td>
+          <td>GET</td>
+          <td>Si</td>
+          <td>Devuelve la version de contrato, URL de OpenAPI, politica de compatibilidad y aviso de transporte HTTP.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Ejemplo GET: OpenAPI JSON</h3>
+    <pre>{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Central REST API",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/v1/data/Sales": {
+      "get": {
+        "summary": "List Sales",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/swagger.json": {
+      "get": {
+        "summary": "OpenAPI specification",
+        "security": []
+      }
+    }
+  }
+}</pre>
+
+    <h3>Ejemplo GET: entrada de ruta Swagger</h3>
+    <pre>{
+  "/api/v1/swagger.json": {
+    "get": {
+      "tags": ["Documentation"],
+      "summary": "OpenAPI specification",
+      "description": "Returns this OpenAPI 3.0 JSON specification. No authentication required.",
+      "responses": {
+        "200": {
+          "description": "OpenAPI JSON"
+        }
+      },
+      "security": []
+    }
+  }
+}</pre>
+
+    <h2>Autenticacion</h2>
+    <p>
+      Todos los endpoints de recursos requieren una clave de API REST activa creada desde la interfaz de administracion de Central.
+      El servidor acepta tanto la cabecera <span class="mono">Authorization</span> con el token Bearer en bruto
+      como la cabecera <span class="mono">X-API-Key</span>.
+    </p>
+    <div class="grid-2">
+      <section class="card">
+        <strong>Cabeceras aceptadas</strong>
+        <pre>Authorization: Bearer RK-EXAMPLE-KEY
+X-API-Key: RK-EXAMPLE-KEY</pre>
+      </section>
+      <section class="card">
+        <strong>Reglas de autenticacion</strong>
+        <ul>
+          <li>La clave debe existir, estar activa y pertenecer al cliente actual.</li>
+          <li>Los permisos se comprueban por recurso y por metodo: GET, POST, PUT, DELETE.</li>
+          <li>Las respuestas no autorizadas devuelven HTTP 401 y una cabecera de desafio Bearer.</li>
+        </ul>
+      </section>
+    </div>
+
+    <h2>Catalogo de recursos</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Recurso publico</th>
+          <th>Tabla subyacente</th>
+          <th>Nivel de sincronizacion</th>
+          <th>Alcance de escritura</th>
+          <th>Notas</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Sales</td>
+          <td class="mono">Sales</td>
+          <td><span class="tag">Nivel 2 transaccional</span></td>
+          <td>Requiere una sola tienda</td>
+          <td>Datos operativos de ventas con alcance de tienda.</td>
+        </tr>
+        <tr>
+          <td>Invoices</td>
+          <td class="mono">Invoices</td>
+          <td><span class="tag">Nivel 2 transaccional</span></td>
+          <td>Requiere una sola tienda</td>
+          <td>Las respuestas incluyen automaticamente InvoiceItems, InvoiceItemModifiers, InvoiceTaxes, InvoicePayments e InvoiceRelations, junto con descripciones verificables de empresa, punto de venta, moneda y pagos con PaymentResult.</td>
+        </tr>
+        <tr>
+          <td>Articles</td>
+          <td class="mono">Articles</td>
+          <td><span class="tag">Nivel 1 referencia</span></td>
+          <td>Todas las tiendas por defecto o tiendas seleccionadas</td>
+          <td>Las respuestas se enriquecen con ProductItem, ArticleRestaurant, Allergens y ArticleGroupModifiers con sus modificadores anidados.</td>
+        </tr>
+        <tr>
+          <td>ArticleCategories</td>
+          <td class="mono">ArticleCategory</td>
+          <td><span class="tag">Nivel 1 referencia</span></td>
+          <td>Todas las tiendas por defecto o tiendas seleccionadas</td>
+          <td>El nombre publico del recurso se mapea internamente al nombre singular de la tabla. Incluye CategoryType y ParentCategory para distinguir familias y subfamilias.</td>
+        </tr>
+        <tr>
+          <td>TaxTypes</td>
+          <td class="mono">TaxTypes</td>
+          <td><span class="tag">Nivel 1 referencia</span></td>
+          <td>Todas las tiendas por defecto o tiendas seleccionadas</td>
+          <td>Catalogo que describe Articles.Tax mediante ID y Name.</td>
+        </tr>
+        <tr>
+          <td>TaxCategories</td>
+          <td class="mono">TaxCategories</td>
+          <td><span class="tag">Nivel 1 referencia</span></td>
+          <td>Todas las tiendas por defecto o tiendas seleccionadas</td>
+          <td>Catalogo que describe Articles.TaxCategory mediante ID y Description.</td>
+        </tr>
+        <tr>
+          <td>Clients</td>
+          <td class="mono">Clients</td>
+          <td><span class="tag">Nivel 1 referencia</span></td>
+          <td>Todas las tiendas por defecto o tiendas seleccionadas</td>
+          <td>Las respuestas combinan los campos coincidentes de la fila compartida de Entitys.</td>
+        </tr>
+        <tr>
+          <td>Companies</td>
+          <td class="mono">Company</td>
+          <td><span class="tag">Nivel 1 referencia</span></td>
+          <td>Todas las tiendas por defecto o tiendas seleccionadas</td>
+          <td>Empresas maestras. El nombre se incluye en las facturas como CompanyDescription.</td>
+        </tr>
+        <tr>
+          <td>PaymentMethods</td>
+          <td class="mono">PaymentMethods</td>
+          <td><span class="tag">Nivel 1 referencia</span></td>
+          <td>Todas las tiendas por defecto o tiendas seleccionadas</td>
+          <td>Catalogo de metodos de pago. Se resuelve en InvoicePayments cuando la linea tiene PaymentResult y el metodo aplicable es unico.</td>
+        </tr>
+        <tr>
+          <td>PaymentResult</td>
+          <td class="mono">PaymentResult</td>
+          <td><span class="tag">Nivel 3 operativo</span></td>
+          <td>Requiere una sola tienda</td>
+          <td>Datos locales de resultados de pago del terminal, reflejados en Central.</td>
+        </tr>
+        <tr>
+          <td>RefundResult</td>
+          <td class="mono">RefundResult</td>
+          <td><span class="tag">Nivel 3 operativo</span></td>
+          <td>Requiere una sola tienda</td>
+          <td>Datos locales de resultados de reembolso del terminal, reflejados en Central.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Campos descriptivos de articulos</h3>
+    <table>
+      <thead>
+        <tr><th>Campo</th><th>Origen</th><th>Regla</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="mono">CategoryDescription, FamilyDescription, SubFamilyDescription</td><td class="mono">ArticleCategory.Description</td><td>Se resuelven mediante Articles.Category, Articles.Family y Articles.SubFamily. Familia y subfamilia son filas de ArticleCategory; CategoryType y ParentCategory describen la jerarquia.</td></tr>
+        <tr><td class="mono">TaxDescription</td><td class="mono">TaxTypes.Name</td><td>Se resuelve mediante Articles.Tax.</td></tr>
+        <tr><td class="mono">TaxCategoryDescription</td><td class="mono">TaxCategories.Description</td><td>Se resuelve mediante Articles.TaxCategory.</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Campos descriptivos de facturas</h3>
+    <table>
+      <thead>
+        <tr><th>Campo</th><th>Origen</th><th>Regla</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="mono">CompanyDescription</td><td class="mono">Company.Name</td><td>Se resuelve mediante Invoices.Company.</td></tr>
+        <tr><td class="mono">ClientDescription, ClientName, ClientVATNumber, ClientAddress</td><td class="mono">Entitys.Name, Entitys.TaxId, Entitys.TaxAddress</td><td>Se resuelven mediante Invoices.Client cuando existe. Los campos de cliente nulos solo se completan con datos de Entitys.</td></tr>
+        <tr><td class="mono">PointOfSalesDescription</td><td class="mono">PointOfSales.Name</td><td>Se resuelve mediante Invoices.PointOfSales.</td></tr>
+        <tr><td class="mono">CurrencyDescription, CurrencySymbol</td><td class="mono">Currencies.Name, Currencies.Symbol</td><td>Se resuelven mediante CurrencyId, o Currency cuando CurrencyId no existe. Currencies no es un recurso publico porque su clave primaria es el codigo ISO, no un ID numerico.</td></tr>
+        <tr><td class="mono">InvoiceItems.ItemDescription, ProductCode, Barcode</td><td class="mono">ProductItem.Description, ProductItem.ProductCode, ProductItem.Barcode</td><td>Se resuelven mediante InvoiceItems.ItemId. Description solo se completa si venia nula o vacia.</td></tr>
+        <tr><td class="mono">InvoiceItems.UnitOfMeasure</td><td class="mono">ProductItem.Article -&gt; Articles.Units -&gt; ArticleUnits.Name</td><td>Nunca es nula: conserva el valor historico, completa Name o Unity desde el catalogo y usa Unidad si TPV3 no tiene la relacion o unidad configurada.</td></tr>
+        <tr><td class="mono">PaymentMethodType, PaymentMethodDescription</td><td class="mono">PaymentResult, PaymentMethods</td><td>Se incluyen por cada InvoicePayments con PaymentResult. PaymentMethodDescription solo aparece si existe un unico metodo aplicable para el tipo y la moneda de la factura.</td></tr>
+        <tr><td class="mono">InvoiceType, InvoiceTypeCode</td><td>Enum TPV3 InvoiceType</td><td>InvoiceType devuelve F1 Factura, F2 Factura Simplificada, F3 Factura emitida en sustitucion de facturas simplificadas, o R1-R5 Factura Rectificativa. InvoiceTypeCode conserva el codigo TPV 1-8.</td></tr>
+        <tr><td class="mono">InvoiceStatus, InvoiceStatusCode</td><td>Enum TPV3 InvoiceStatus</td><td>InvoiceStatus devuelve Proforma, Emitida, Pagada, Reembolsado, Anulada, Devolucion parcial, Devolucion total o Sustituida por F.recapitulativa. InvoiceStatusCode conserva el ordinal de origen 0-7.</td></tr>
+        <tr><td class="mono">InvoiceItems.ItemStatus, ItemStatusCode</td><td>Enum TPV3 InvoiceItemStatus</td><td>ItemStatus devuelve Activo, Reembolsado o Anulado. ItemStatusCode conserva el ordinal de origen 0-2.</td></tr>
+        <tr><td class="mono">LineNetAmount, LineTaxAmount, LineGrossAmount</td><td>TPV3</td><td>Requieren importes persistidos por linea desde TPV3. Central no los recalcula para evitar diferencias de redondeo frente a la cabecera.</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Reglas comunes de peticion</h2>
+    <ul>
+      <li>Todas las cargas utiles y respuestas son JSON.</li>
+      <li>Los endpoints de escritura aceptan tanto un objeto de nivel superior como un contenedor <span class="mono">record</span>.</li>
+      <li>Solo se escriben campos escalares que coinciden con columnas reales de la tabla.</li>
+      <li><span class="mono">ArticlesRecordWrite</span> admite <span class="mono">Description</span> y <span class="mono">LongDescription</span>. <span class="mono">ArticleCategoriesRecordWrite</span> admite <span class="mono">Description</span>.</li>
+      <li>Los objetos anidados, arrays, campos desconocidos, <span class="mono">ID</span> y las columnas <span class="mono">timestamp</span>/<span class="mono">rowversion</span> de SQL Server se ignoran en las escrituras.</li>
+      <li>Las consultas de coleccion admiten CORS con <span class="mono">GET, POST, PUT, DELETE, OPTIONS</span>.</li>
+      <li>Los recursos desconocidos devuelven HTTP 404. Los verbos no admitidos devuelven HTTP 405 con una cabecera <span class="mono">Allow</span>. Los parametros de consulta desconocidos, no validos o no aplicables al recurso devuelven HTTP 400.</li>
+    </ul>
+
+    <h2>Patrones de endpoints</h2>
+
+    <h3>1. Listar registros</h3>
+    <pre>GET /api/v1/data/{resource}</pre>
+    <table>
+      <thead>
+        <tr>
+          <th>Parametro de consulta</th>
+          <th>Obligatorio</th>
+          <th>Significado</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="mono">storeId</td>
+          <td>No</td>
+          <td>Filtra por <span class="mono">STOREId</span> cuando esa columna existe.</td>
+        </tr>
+        <tr>
+          <td class="mono">offset</td>
+          <td>No</td>
+          <td>Desplazamiento de paginacion. Valor por defecto <span class="mono">0</span>.</td>
+        </tr>
+        <tr>
+          <td class="mono">limit</td>
+          <td>No</td>
+          <td>Tamano de pagina. Valor por defecto <span class="mono">100</span>, maximo <span class="mono">1000</span>.</td>
+        </tr>
+        <tr>
+          <td class="mono">from</td>
+          <td>No</td>
+          <td>Limite inferior de fecha ISO-8601. En Invoices filtra por IssueDate. Si el recurso no tiene fecha compatible devuelve HTTP 400.</td>
+        </tr>
+        <tr>
+          <td class="mono">to</td>
+          <td>No</td>
+          <td>Limite superior ISO-8601. Una fecha sin hora incluye el dia completo: <span class="mono">to=2026-09-01</span> excluye datos desde 2026-09-02 00:00:00.</td>
+        </tr>
+        <tr>
+          <td class="mono">sinceId</td>
+          <td>No</td>
+          <td>Cursor estable por clave primaria: devuelve solo filas con <span class="mono">ID &gt; sinceId</span>. Usar junto con <span class="mono">orderBy=ID&amp;order=ASC</span>.</td>
+        </tr>
+        <tr>
+          <td class="mono">modifiedSince</td>
+          <td>No</td>
+          <td>Marca de tiempo ISO 8601 exclusiva. Invoices usa IssueDate; los demás recursos usan ModifiedSince, SourceLastModified o UpdatedAt. Devuelve HTTP 400 cuando no existe una columna de tiempo aplicable.</td>
+        </tr>
+        <tr>
+          <td class="mono">articleCode, barcode</td>
+          <td>No</td>
+          <td>Igualdad sobre ArticleCode/ArticleId y Barcode/EanCode cuando existan en el recurso.</td>
+        </tr>
+        <tr>
+          <td class="mono">taxId</td>
+          <td>No</td>
+          <td>Igualdad sobre <span class="mono">Entitys.TaxId</span> para el recurso Clients.</td>
+        </tr>
+        <tr>
+          <td class="mono">series, invoiceNumber, invoiceStatus</td>
+          <td>No</td>
+          <td>Igualdad sobre las columnas equivalentes de Invoices.</td>
+        </tr>
+        <tr>
+          <td class="mono">orderBy</td>
+          <td>No</td>
+          <td>Columna utilizada para ordenar. Un nombre no existente devuelve HTTP 400.</td>
+        </tr>
+        <tr>
+          <td class="mono">order</td>
+          <td>No</td>
+          <td><span class="mono">asc</span> o <span class="mono">desc</span>. Por defecto es ascendente; otro valor devuelve HTTP 400.</td>
+        </tr>
+      </tbody>
+    </table>
+    <pre>{
+  "table": "Sales",
+  "data": [
+    {
+      "ID": "1",
+      "SaleDate": "2026-05-07 18:21:33.617",
+      "SaleNumber": null,
+      "InvoiceNumber": "T-001-S-1",
+      "InvoiceId": "1",
+      "ProductItem": null,
+      "Article": null,
+      "ArticleCode": "0002-0002",
+      "ArticleDescription": "Agua Sin Gas",
+      "CategoryDescription": "Bebidas Frias",
+      "Quantity": "1.0000",
+      "UnitPrice": "2.8000",
+      "UnitCost": null,
+      "Discount": ".0000",
+      "DiscountPercentage": ".0000",
+      "DiscountPercentageTicket": null,
+      "DiscountAmountTicket": null,
+      "TaxType": null,
+      "TaxRate": ".1000",
+      "TableNumber": "102",
+      "DiningArea": "Sala principal",
+      "OrderNumber": "",
+      "IsDividedPayment": "1",
+      "PaymentIndex": "1",
+      "AllocationPercentage": null,
+      "IsAllocatedSale": null,
+      "TotalDivisions": null,
+      "Operator": "1",
+      "OperatorName": "Gerente TPV",
+      "PaymentMethod": "Cash",
+      "PaymentDate": "2026-05-07 18:21:33.617",
+      "IsPaid": "1",
+      "Comments": "Pago dividido 1 de 3 - total: €12.10 - Cash",
+      "Modifiers": null,
+      "IsCancelled": "0",
+      "CancelledDate": null,
+      "CancelReason": null,
+      "SessionId": null,
+      "SessionStart": null,
+      "DeviceId": "T-001",
+      "DeviceName": "T-001",
+      "CreatedAt": "2026-05-07 18:21:33.617",
+      "CreatedBy": null,
+      "STOREId": "S1",
+      "AccountDate": "2026-05-07",
+      "FamilyDescription": null,
+      "SubCategoryDescription": "Bebidas",
+      "Turn": "1"
+    },
+    {
+      "ID": "2",
+      "SaleDate": "2026-05-07 18:21:33.627",
+      "SaleNumber": null,
+      "InvoiceNumber": "T-001-S-1",
+      "InvoiceId": "1",
+      "ProductItem": null,
+      "Article": null,
+      "ArticleCode": "0003-0008",
+      "ArticleDescription": "Tucan Tropical",
+      "CategoryDescription": "Bebidas Frias",
+      "Quantity": "1.0000",
+      "UnitPrice": "7.5000",
+      "UnitCost": null,
+      "Discount": ".0000",
+      "DiscountPercentage": ".0000",
+      "DiscountPercentageTicket": null,
+      "DiscountAmountTicket": null,
+      "TaxType": null,
+      "TaxRate": ".1000",
+      "TableNumber": "102",
+      "DiningArea": "Sala principal",
+      "OrderNumber": "",
+      "IsDividedPayment": "1",
+      "PaymentIndex": "1",
+      "AllocationPercentage": null,
+      "IsAllocatedSale": null,
+      "TotalDivisions": null,
+      "Operator": "1",
+      "OperatorName": "Gerente TPV",
+      "PaymentMethod": "Cash",
+      "PaymentDate": "2026-05-07 18:21:33.627",
+      "IsPaid": "1",
+      "Comments": "Pago dividido 1 de 3 - total: €12.10 - Cash",
+      "Modifiers": null,
+      "IsCancelled": "0",
+      "CancelledDate": null,
+      "CancelReason": null,
+      "SessionId": null,
+      "SessionStart": null,
+      "DeviceId": "T-001",
+      "DeviceName": "T-001",
+      "CreatedAt": "2026-05-07 18:21:33.627",
+      "CreatedBy": null,
+      "STOREId": "S1",
+      "AccountDate": "2026-05-07",
+      "FamilyDescription": null,
+      "SubCategoryDescription": "Smoothies",
+      "Turn": "1"
+    },
+    {
+      "ID": "3",
+      "SaleDate": "2026-05-07 18:21:33.633",
+      "SaleNumber": null,
+      "InvoiceNumber": "T-001-S-1",
+      "InvoiceId": "1",
+      "ProductItem": null,
+      "Article": null,
+      "ArticleCode": "0026-0243",
+      "ArticleDescription": "Canelon Aguacate",
+      "CategoryDescription": "Comida",
+      "Quantity": "1.0000",
+      "UnitPrice": "26.0000",
+      "UnitCost": null,
+      "Discount": ".0000",
+      "DiscountPercentage": ".0000",
+      "DiscountPercentageTicket": null,
+      "DiscountAmountTicket": null,
+      "TaxType": null,
+      "TaxRate": ".1000",
+      "TableNumber": "102",
+      "DiningArea": "Sala principal",
+      "OrderNumber": "",
+      "IsDividedPayment": "1",
+      "PaymentIndex": "1",
+      "AllocationPercentage": null,
+      "IsAllocatedSale": null,
+      "TotalDivisions": null,
+      "Operator": "1",
+      "OperatorName": "Gerente TPV",
+      "PaymentMethod": "Cash",
+      "PaymentDate": "2026-05-07 18:21:33.633",
+      "IsPaid": "1",
+      "Comments": "Pago dividido 1 de 3 - total: €12.10 - Cash",
+      "Modifiers": null,
+      "IsCancelled": "0",
+      "CancelledDate": null,
+      "CancelReason": null,
+      "SessionId": null,
+      "SessionStart": null,
+      "DeviceId": "T-001",
+      "DeviceName": "T-001",
+      "CreatedAt": "2026-05-07 18:21:33.633",
+      "CreatedBy": null,
+      "STOREId": "S1",
+      "AccountDate": "2026-05-07",
+      "FamilyDescription": null,
+      "SubCategoryDescription": "Entrantes",
+      "Turn": "1"
+    }
+  ],
+  "totalCount": 3,
+  "offset": 0,
+  "limit": 100,
+  "orderBy": "ID",
+  "order": "ASC",
+  "filteredByStore": "S1"
+}</pre>
+    <h3>Ejemplo GET desde Swagger JSON: endpoint de coleccion</h3>
+    <pre>{
+  "/api/v1/data/Sales": {
+    "get": {
+      "tags": ["Sales"],
+      "summary": "List Sales",
+      "parameters": [
+        {"name": "storeId", "in": "query", "schema": {"type": "string"}},
+        {"name": "offset", "in": "query", "schema": {"type": "string"}},
+        {"name": "limit", "in": "query", "schema": {"type": "string"}},
+        {"name": "from", "in": "query", "schema": {"type": "string"}},
+        {"name": "to", "in": "query", "schema": {"type": "string"}},
+        {"name": "orderBy", "in": "query", "schema": {"type": "string"}},
+        {"name": "order", "in": "query", "schema": {"type": "string"}}
+      ],
+      "responses": {
+        "200": {
+          "description": "Paginated list of records"
+        }
+      }
+    }
+  }
+}</pre>
+
+    <h3>2. Obtener un registro</h3>
+    <pre>GET /api/v1/data/{resource}/{id}</pre>
+    <p>
+      Devuelve una fila por clave primaria. Las lecturas de invoices, articles y clients aplican las mismas reglas de enriquecimiento que las consultas de coleccion.
+    </p>
+    <pre>{
+  "table": "Invoices",
+  "record": {
+    "ID": "2",
+    "InvoiceId": null,
+    "Series": "T-001-S",
+    "InvoiceNumber": "T-001-S-2",
+    "InvoiceType": "F2 Factura Simplificada",
+    "InvoiceTypeCode": "2",
+    "InvoiceStatus": "Reembolsado",
+    "InvoiceStatusCode": "3",
+    "IssueDate": "2026-05-07 18:21:39.250",
+    "TaxDate": "2026-05-07 18:21:39.250",
+    "CurrencyId": "EUR",
+    "ExchangeRate": "1.0000",
+    "Description": null,
+    "Comments": "Pagos: €12.10 Efectivo, €12.10 Efectivo - Total: €12.10",
+    "CompanyId": "1",
+    "CompanyVATNumber": "B12345678",
+    "CompanyLegalName": "MADISA TEST S.L",
+    "CompanyAddress": "C/TEST 1234",
+    "ClientId": null,
+    "ClientVATNumber": null,
+    "ClientName": null,
+    "ClientAddress": null,
+    "PointOfSalesId": null,
+    "Subtotal": "36.3000",
+    "Discounts": ".0000",
+    "TaxableBase": "33.0000",
+    "Total": "36.3000",
+    "Company": "1",
+    "Client": null,
+    "PointOfSales": null,
+    "Currency": null,
+    "STOREId": "S1",
+    "TERMId": "T-001",
+    "AccountDate": "2026-05-07",
+    "Turn": "1",
+    "InvoiceItems": [
+      {
+        "ID": "4",
+        "ItemId": "14",
+        "Invoice": "2",
+        "ItemStatus": "1",
+        "Description": "Agua Sin Gas",
+        "Quantity": "1.0000",
+        "UnitOfMeasure": null,
+        "UnitPrice": "2.8000",
+        "DiscountPercentage": ".0000",
+        "DiscountAmount": ".0000",
+        "ArticleCode": "0002-0002",
+        "TaxRate": ".1000",
+        "TaxTypeId": "2",
+        "TaxType": "IVA 10%",
+        "WeightQuantity": null,
+        "WeightUnitName": null,
+        "WeightDecimals": null,
+        "WeightUnitPrice": null,
+        "STOREId": "S1",
+        "TERMId": "T-001",
+        "ModifiersApplyPerUnit": "1"
+      },
+      {
+        "ID": "5",
+        "ItemId": "15",
+        "Invoice": "2",
+        "ItemStatus": "1",
+        "Description": "Tucan Tropical",
+        "Quantity": "1.0000",
+        "UnitOfMeasure": null,
+        "UnitPrice": "7.5000",
+        "DiscountPercentage": ".0000",
+        "DiscountAmount": ".0000",
+        "ArticleCode": "0003-0008",
+        "TaxRate": ".1000",
+        "TaxTypeId": "2",
+        "TaxType": "IVA 10%",
+        "WeightQuantity": null,
+        "WeightUnitName": null,
+        "WeightDecimals": null,
+        "WeightUnitPrice": null,
+        "STOREId": "S1",
+        "TERMId": "T-001",
+        "ModifiersApplyPerUnit": "1"
+      },
+      {
+        "ID": "6",
+        "ItemId": "16",
+        "Invoice": "2",
+        "ItemStatus": "1",
+        "Description": "Canelon Aguacate",
+        "Quantity": "1.0000",
+        "UnitOfMeasure": null,
+        "UnitPrice": "26.0000",
+        "DiscountPercentage": ".0000",
+        "DiscountAmount": ".0000",
+        "ArticleCode": "0026-0243",
+        "TaxRate": ".1000",
+        "TaxTypeId": "2",
+        "TaxType": "IVA 10%",
+        "WeightQuantity": null,
+        "WeightUnitName": null,
+        "WeightDecimals": null,
+        "WeightUnitPrice": null,
+        "STOREId": "S1",
+        "TERMId": "T-001",
+        "ModifiersApplyPerUnit": "1"
+      }
+    ],
+    "InvoiceTaxes": [
+      {
+        "ID": "2",
+        "TaxId": null,
+        "Invoice": "2",
+        "TaxTypeId": "2",
+        "TaxType": "IVA 10%",
+        "TaxRate": ".1000",
+        "TaxBase": "33.0000",
+        "TaxAmount": "3.3000",
+        "STOREId": "S1",
+        "TERMId": "T-001"
+      }
+    ],
+    "InvoicePayments": [
+      {
+        "ID": "2",
+        "Invoice": "2",
+        "PaymentResult": "2",
+        "Amount": "12.1000",
+        "PaymentDate": "2026-05-07 18:21:35.613",
+        "Notes": "Pago parcial",
+        "STOREId": "S1",
+        "TERMId": "T-001"
+      },
+      {
+        "ID": "3",
+        "Invoice": "2",
+        "PaymentResult": "3",
+        "Amount": "12.1000",
+        "PaymentDate": "2026-05-07 18:21:39.230",
+        "Notes": "Pago final",
+        "STOREId": "S1",
+        "TERMId": "T-001"
+      }
+    ],
+    "InvoiceRelations": [],
+    "InvoiceItemModifiers": []
+  }
+}</pre>
+    <h3>Ejemplo GET desde Swagger JSON: endpoint de registro individual</h3>
+    <pre>{
+  "/api/v1/data/Invoices/{id}": {
+    "get": {
+      "tags": ["Invoices"],
+      "summary": "Get single Invoices by ID",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {"type": "integer"},
+          "description": "Primary key (ID) of the record"
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Single record"
+        },
+        "404": {
+          "$ref": "#/components/responses/NotFound"
+        }
+      }
+    }
+  }
+}</pre>
+
+    <h3>3. Crear un registro</h3>
+    <pre>POST /api/v1/data/{resource}</pre>
+    <p>
+      Para recursos que no son de referencia, la peticion debe resolverse exactamente a una tienda mediante
+      <span class="mono">storeId</span>, <span class="mono">STOREId</span> o
+      <span class="mono">targetStoreId</span>. Si la tabla del recurso admite una columna de tienda y la carga no la incluye,
+      el servidor inyecta el identificador de tienda resuelto antes del insert.
+    </p>
+    <pre>POST /api/v1/data/Articles?targetStoreIds=MAD-01,MAD-02
+Authorization: Bearer RK-EXAMPLE-KEY
+Content-Type: application/json
+Idempotency-Key: erp-import-articles-20260904-0001
+
+{
+  "record": {
+    "ArticleId": "SEASONAL-COFFEE",
+    "Description": "Limited release",
+    "ProductItem": [
+      {"ProductCode": "SEASONAL-COFFEE", "SalePrice": 4.25}
+    ]
+  }
+}</pre>
+    <p>
+      En POST Articles, <span class="mono">ProductItem</span> admite un objeto o una lista de objetos.
+      El servidor crea cada uno con <span class="mono">Article</span> igual al ID del articulo nuevo en la misma transaccion;
+      el precio se indica en <span class="mono">SalePrice</span>. Cada elemento tambien se envia a las tiendas.
+      La clave API necesita permiso POST para Articles; los ProductItem anidados heredan ese permiso.
+      Los ProductItem anidados solo se crean con POST; ProductItem no es un recurso REST independiente.
+    </p>
+    <p>
+      <span class="mono">Idempotency-Key</span> es obligatoria en POST y tiene un alcance por recurso. Repetir la misma clave con el mismo cuerpo devuelve la creacion original con <span class="mono">Idempotent-Replay: true</span>; reutilizarla con un cuerpo distinto devuelve HTTP 409.
+    </p>
+    <pre>{
+  "table": "Articles",
+  "id": 9001,
+  "record": {
+    "ID": 9001,
+    "ArticleId": "SEASONAL-COFFEE",
+    "ProductItem": [{"ID": 4401, "Article": 9001, "SalePrice": 4.25}]
+  },
+  "fanout": {
+    "queued": true,
+    "transport": "central_downstream_outbox",
+    "targetStoreIds": ["MAD-01", "MAD-02"]
+  },
+  "productItemFanout": [{
+    "queued": true,
+    "transport": "central_downstream_outbox",
+    "targetStoreIds": ["MAD-01", "MAD-02"]
+  }]
+}</pre>
+
+    <h3>4. Actualizar un registro</h3>
+    <pre>PUT /api/v1/data/{resource}/{id}</pre>
+    <p>
+      El cuerpo de actualizacion sigue las mismas reglas que la creacion. En tablas con alcance de tienda, la tienda puede llegar desde la peticion,
+      la carga o la fila existente ya almacenada en la base de datos maestra.
+    </p>
+    <pre>PUT /api/v1/data/Sales/501?targetStoreId=MAD-01
+Authorization: Bearer RK-EXAMPLE-KEY
+Content-Type: application/json
+
+{
+  "Status": "closed"
+}</pre>
+
+    <h3>5. Eliminar un registro</h3>
+    <pre>DELETE /api/v1/data/{resource}/{id}</pre>
+    <p>
+      Elimina por clave primaria y devuelve un resumen de fan-out. Para recursos que no son de referencia, la peticion sigue necesitando el alcance de una unica tienda si la propia fila todavia no contiene un identificador de tienda utilizable.
+    </p>
+    <pre>{
+  "table": "Sales",
+  "id": 501,
+  "deleted": true,
+  "fanout": {
+    "queued": true,
+    "transport": "central_downstream_outbox",
+    "targetStoreIds": ["MAD-01"]
+  }
+}</pre>
+
+    <h2>Fan-out y alcance de tienda</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Clase de recurso</th>
+          <th>Alcance esperado</th>
+          <th>Como se comporta el servidor</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Recursos de referencia</td>
+          <td>Cero o mas tiendas destino</td>
+          <td>Si se omite <span class="mono">targetStoreIds</span>, la escritura se propaga a todas las demas tiendas del cliente. Si esta presente, el fan-out se limita al conjunto de tiendas suministrado.</td>
+        </tr>
+        <tr>
+          <td>Recursos transaccionales u operativos</td>
+          <td>Exactamente una tienda</td>
+          <td>La peticion debe resolverse a una tienda mediante query string, carga o datos existentes de la fila. Las escrituras sin alcance se rechazan con HTTP 400.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>Modelo de errores</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Estado</th>
+          <th>Desencadenante tipico</th>
+          <th>Cuerpo de ejemplo</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>400</td>
+          <td>JSON mal formado, sin campos escribibles, nombre de tabla invalido o falta de alcance de tienda.</td>
+          <td class="mono">{"error":"Store scope required"}</td>
+        </tr>
+        <tr>
+          <td>401</td>
+          <td>Clave de API ausente, inactiva, de otro cliente o invalida.</td>
+          <td class="mono">{"error":"Invalid API key"}</td>
+        </tr>
+        <tr>
+          <td>403</td>
+          <td>La clave no tiene permiso para el metodo solicitado sobre el recurso.</td>
+          <td class="mono">{"error":"Forbidden"}</td>
+        </tr>
+        <tr>
+          <td>404</td>
+          <td>Recurso desconocido, tabla inexistente o fila inexistente.</td>
+          <td class="mono">{"error":"Record not found"}</td>
+        </tr>
+        <tr>
+          <td>405</td>
+          <td>El metodo HTTP no esta permitido para la ruta encontrada.</td>
+          <td class="mono">{"error":"Method not allowed"}</td>
+        </tr>
+        <tr>
+          <td>500</td>
+          <td>Fallo de base de datos o de ejecucion en el servidor.</td>
+          <td class="mono">{"error":"Internal server error"}</td>
+        </tr>
+        <tr>
+          <td>503</td>
+          <td>El proveedor de base de datos maestra no esta disponible.</td>
+          <td class="mono">{"error":"Master database not available"}</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>Notas operativas</h2>
+    <ul>
+      <li class="ok">Las lecturas de coleccion estan paginadas y por defecto devuelven 100 registros.</li>
+      <li class="ok">El mismo servicio REST expone un documento OpenAPI JSON autoalojado para integraciones de herramientas.</li>
+      <li class="warn">Las consultas de un solo registro siempre se realizan por la clave primaria numerica <span class="mono">ID</span>.</li>
+      <li class="warn">El exito del fan-out de escritura se informa por separado de la propia escritura en base de datos mediante el bloque <span class="mono">fanout</span>.</li>
+    </ul>
+
+    <p class="footer">
+      Base del documento: handlers REST implementados y generador OpenAPI del servidor de sincronizacion Central.
+    </p>
+  </main>
+</body>
+</html>

@@ -1,0 +1,458 @@
+syntax = "proto3";
+package tpv3.sync;
+
+option java_package = "com.madisa.tpv3.sync";
+
+// ============================================================================
+// Wire Envelope — wraps every WebSocket message
+// ============================================================================
+
+/// Top-level wire format for all sync messages.
+/// The receiver inspects `type` and then reads the appropriate `oneof` field.
+message SyncEnvelope {
+  /// Wire protocol version — allows receiver to reject incompatible messages.
+  uint32 protocol_version = 1;
+
+  /// Message type discriminator (matches the JSON `type` field).
+  string type = 2;
+
+  /// Unique message ID for deduplication (UUID).
+  string message_id = 3;
+
+  /// Timestamp when the message was created (milliseconds since epoch).
+  int64 timestamp_ms = 4;
+
+  /// Origin terminal ID.
+  string source_term_id = 5;
+
+  /// Origin store ID.
+  string source_store_id = 6;
+
+  /// The actual payload — exactly one of these is set.
+  oneof payload {
+    Ping ping = 10;
+    Pong pong = 11;
+    Heartbeat heartbeat = 12;
+    HeartbeatAck heartbeat_ack = 13;
+
+    TableStateChanged table_state_changed = 20;
+    LockTableRequest lock_table = 21;
+    UnlockTableRequest unlock_table = 22;
+
+    OrderChange order_change = 30;
+    SaleCreated sale_created = 31;
+    ArticleChanged article_changed = 32;
+
+    DataSync data_sync = 40;
+    DataSyncAck data_sync_ack = 41;
+    InitialSyncUpload initial_sync_upload = 42;
+    RequestInitialSync request_initial_sync = 43;
+    InitialSyncData initial_sync_data = 44;
+    RequestChanges request_changes = 45;
+    ChangesResponse changes_response = 46;
+
+    RestoreRequest restore_request = 50;
+    RestoreData restore_data = 51;
+    RestoreComplete restore_complete = 52;
+
+    ConsistencyRequest consistency_request = 60;
+    ConsistencyResponse consistency_response = 61;
+
+    MigrationSync migration_sync = 62;
+
+    KdsStatusChange kds_status_change = 70;
+
+    LayoutChanged layout_changed = 80;
+    DiningAreaChanged dining_area_changed = 81;
+    RequestAllLayouts request_all_layouts = 82;
+    LayoutsResponse layouts_response = 83;
+    RequestAllTables request_all_tables = 84;
+    TablesResponse tables_response = 85;
+    RequestAllDiningAreas request_all_dining_areas = 86;
+    DiningAreasResponse dining_areas_response = 87;
+
+    PrintKitchenTicket print_kitchen_ticket = 90;
+    ReprintInvoice reprint_invoice = 91;
+    PrintProforma print_proforma = 92;
+
+    RequestInvoiceNumber request_invoice_number = 100;
+    InvoiceNumberResponse invoice_number_response = 101;
+
+    RequestAllTableStates request_all_table_states = 110;
+    TableStatesResponse table_states_response = 111;
+
+    PaymentStateChanged payment_state_changed = 120;
+    SystemEvent system_event = 130;
+  }
+}
+
+// ============================================================================
+// Heartbeat / keepalive
+// ============================================================================
+
+message Ping {}
+message Pong {}
+message Heartbeat {}
+message HeartbeatAck {}
+
+// ============================================================================
+// Table state
+// ============================================================================
+
+message TableStateChanged {
+  int32 table_id = 1;
+  /// Full table state as key/value pairs (flexible schema).
+  map<string, string> table_state = 2;
+  string from_term_id = 3;
+}
+
+message LockTableRequest {
+  int32 table_id = 1;
+  string term_id = 2;
+}
+
+message UnlockTableRequest {
+  int32 table_id = 1;
+  string term_id = 2;
+}
+
+// ============================================================================
+// Orders
+// ============================================================================
+
+message OrderChange {
+  int32 table_number = 1;
+  /// One of: article_added, article_removed, article_updated, order_cleared, full_order_sync
+  string action = 2;
+  /// Single article data (for add/remove/update).
+  GenericRecord article_data = 3;
+  /// Full article list (for full_order_sync).
+  repeated GenericRecord articles = 4;
+  int32 article_index = 5;
+  int32 subtable_id = 6;
+  int32 subtable_number = 7;
+  int32 parent_table_id = 8;
+  string source_term_id = 9;
+}
+
+// ============================================================================
+// Sales & Invoices
+// ============================================================================
+
+message SaleCreated {
+  repeated GenericRecord sales = 1;
+  int32 invoice_id = 2;
+  string invoice_number = 3;
+  string source_term_id = 4;
+  string source_store_id = 5;
+  bool print_receipt = 6;
+  repeated GenericRecord invoice_records = 7;
+  repeated GenericRecord invoice_items = 8;
+  repeated GenericRecord invoice_item_modifiers = 9;
+  repeated GenericRecord invoice_taxes = 10;
+  repeated GenericRecord invoice_payments = 11;
+  repeated GenericRecord invoice_relations = 12;
+  repeated GenericRecord payment_results = 13;
+  repeated GenericRecord payment_requests = 14;
+  repeated GenericRecord refund_requests = 15;
+  repeated GenericRecord refund_results = 16;
+}
+
+// ============================================================================
+// Article changes
+// ============================================================================
+
+message ArticleChanged {
+  string change_type = 1;
+  int32 article_id = 2;
+  int32 product_item_id = 3;
+  double sale_price = 4;
+  GenericRecord article_data = 5;
+  string attribute = 6;
+  string value = 7;
+  string source_term_id = 8;
+}
+
+// ============================================================================
+// Data sync (ChangeLog-based incremental sync)
+// ============================================================================
+
+message DataSync {
+  string request_id = 1;
+  string table_name = 2;
+  repeated ChangeLogEntry changes = 3;
+  string source_term_id = 4;
+  string source_store_id = 5;
+}
+
+message ChangeLogEntry {
+  int32 change_log_id = 1;
+  int32 record_id = 2;
+  /// 1=insert, 2=update, 3=delete
+  int32 change_type = 3;
+  /// Serialized record data (kept as JSON string for DB compatibility).
+  string change_data = 4;
+}
+
+message DataSyncAck {
+  string request_id = 1;
+  string table_name = 2;
+  repeated int32 acknowledged_change_log_ids = 3;
+  bool success = 4;
+  string error = 5;
+}
+
+// ============================================================================
+// Initial sync (bulk upload/download)
+// ============================================================================
+
+message InitialSyncUpload {
+  string table_name = 1;
+  repeated GenericRecord records = 2;
+  int32 batch_number = 3;
+  int32 total_batches = 4;
+  string source_term_id = 5;
+}
+
+message RequestInitialSync {
+  string request_id = 1;
+  string source_term_id = 2;
+}
+
+message InitialSyncData {
+  string table_name = 1;
+  repeated GenericRecord records = 2;
+  int32 batch_number = 3;
+  int32 total_batches = 4;
+}
+
+message RequestChanges {
+  string request_id = 1;
+  string since = 2;
+  string source_term_id = 3;
+}
+
+message ChangesResponse {
+  string request_id = 1;
+  repeated ChangeLogEntry changes = 2;
+}
+
+// ============================================================================
+// Restore
+// ============================================================================
+
+message RestoreRequest {
+  string request_id = 1;
+  repeated string tables = 2;
+  bool rebuild_mirror = 3;
+  string term_id = 4;
+  string store_id = 5;
+}
+
+message RestoreData {
+  string table_name = 1;
+  repeated GenericRecord records = 2;
+  int32 batch_number = 3;
+  int32 total_batches = 4;
+}
+
+message RestoreComplete {
+  string request_id = 1;
+  int32 total_tables = 2;
+  int32 total_records = 3;
+}
+
+// ============================================================================
+// Consistency check
+// ============================================================================
+
+message ConsistencyRequest {
+  string request_id = 1;
+  repeated string tables = 2;
+  /// Per-table checksums: table_name → { count, checksum, ... }
+  map<string, TableChecksum> checksums = 3;
+  string source_term_id = 4;
+  string source_store_id = 5;
+}
+
+message TableChecksum {
+  int32 count = 1;
+  string checksum = 2;
+  int32 max_id = 3;
+}
+
+message ConsistencyResponse {
+  string request_id = 1;
+  repeated string mismatched_tables = 2;
+  map<string, TableChecksum> server_checksums = 3;
+}
+
+// ============================================================================
+// Migration sync
+// ============================================================================
+
+message MigrationSync {
+  repeated MigrationEntry migrations = 1;
+  string term_id = 2;
+  string store_id = 3;
+}
+
+message MigrationEntry {
+  int32 version = 1;
+  string description = 2;
+  string sql = 3;
+}
+
+// ============================================================================
+// KDS
+// ============================================================================
+
+message KdsStatusChange {
+  int32 table_id = 1;
+  repeated int32 article_ids = 2;
+  int32 new_status_id = 3;
+  string source_term_id = 4;
+  // Each entry is a JSON object with articleId, plateId, and newStatusId.
+  repeated string menu_plate_updates = 5;
+}
+
+// ============================================================================
+// Layout & Dining Areas
+// ============================================================================
+
+message LayoutChanged {
+  int32 layout_id = 1;
+  GenericRecord layout = 2;
+  /// One of: created, updated, deleted, activated
+  string action = 3;
+  string from_term_id = 4;
+  repeated GenericRecord new_tables = 5;
+  repeated int32 deleted_table_ids = 6;
+}
+
+message DiningAreaChanged {
+  int32 area_id = 1;
+  GenericRecord area = 2;
+  string action = 3;
+  string from_term_id = 4;
+}
+
+message RequestAllLayouts {
+  string request_id = 1;
+  string requesting_term_id = 2;
+}
+
+message LayoutsResponse {
+  string request_id = 1;
+  repeated GenericRecord layouts = 2;
+}
+
+message RequestAllTables {
+  string request_id = 1;
+  string requesting_term_id = 2;
+}
+
+message TablesResponse {
+  string request_id = 1;
+  repeated GenericRecord tables = 2;
+}
+
+message RequestAllDiningAreas {
+  string request_id = 1;
+  string requesting_term_id = 2;
+}
+
+message DiningAreasResponse {
+  string request_id = 1;
+  repeated GenericRecord dining_areas = 2;
+}
+
+// ============================================================================
+// Printing (remote)
+// ============================================================================
+
+message PrintKitchenTicket {
+  int32 table_number = 1;
+  string table_name = 2;
+  string operator_name = 3;
+  int32 parent_table_id = 4;
+  int32 subtable_number = 5;
+  repeated GenericRecord articles = 6;
+  bool is_cancellation = 7;
+  string source_term_id = 8;
+}
+
+message ReprintInvoice {
+  string invoice_number = 1;
+  string source_term_id = 2;
+}
+
+message PrintProforma {
+  int32 table_id = 1;
+  string source_term_id = 2;
+}
+
+// ============================================================================
+// Invoice number generation
+// ============================================================================
+
+message RequestInvoiceNumber {
+  string request_id = 1;
+  string invoice_type = 2;
+  string series = 3;
+  string requesting_term_id = 4;
+}
+
+message InvoiceNumberResponse {
+  string request_id = 1;
+  string invoice_number = 2;
+  int32 next_number = 3;
+}
+
+// ============================================================================
+// Table states request/response
+// ============================================================================
+
+message RequestAllTableStates {
+  string request_id = 1;
+  string requesting_term_id = 2;
+}
+
+message TableStatesResponse {
+  string request_id = 1;
+  repeated GenericRecord table_states = 2;
+  repeated GenericRecord subtables = 3;
+}
+
+// ============================================================================
+// Payment state
+// ============================================================================
+
+message PaymentStateChanged {
+  int32 table_number = 1;
+  GenericRecord payment_state = 2;
+  string source_term_id = 3;
+}
+
+// ============================================================================
+// SystemEvent wrapper (for forward-compatibility)
+// ============================================================================
+
+message SystemEvent {
+  string event_type = 1;
+  GenericRecord data = 2;
+}
+
+// ============================================================================
+// Generic record — flexible key/value structure for DB rows
+// ============================================================================
+
+/// Represents a database row as a key→value map.
+/// This preserves the existing schema-agnostic pattern while benefiting
+/// from protobuf's compact binary encoding.
+///
+/// Values are stored as strings; the receiver converts to the appropriate
+/// DB column type (int, double, bool, DateTime) as it does today with JSON.
+message GenericRecord {
+  map<string, string> fields = 1;
+}

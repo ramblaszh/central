@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MADISA Central REST API v1</title>
+  <style>
+    :root {
+      --ink: #172033;
+      --muted: #4f5d75;
+      --line: #cfd7e3;
+      --panel: #f5f7fb;
+      --accent: #0f5fbf;
+      --accent-soft: #eaf2ff;
+      --ok: #146c43;
+      --warn: #8a4b00;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: white;
+      font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.45;
+      font-size: 11pt;
+    }
+
+    main {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 32px 40px 56px;
+    }
+
+    h1,
+    h2,
+    h3 {
+      margin: 0 0 10px;
+      line-height: 1.2;
+    }
+
+    h1 {
+      font-size: 27pt;
+      letter-spacing: -0.02em;
+    }
+
+    h2 {
+      margin-top: 28px;
+      padding-bottom: 6px;
+      border-bottom: 2px solid var(--line);
+      font-size: 16pt;
+    }
+
+    h3 {
+      margin-top: 20px;
+      font-size: 12.5pt;
+    }
+
+    p,
+    li {
+      color: var(--ink);
+    }
+
+    .lede {
+      margin: 14px 0 0;
+      font-size: 12pt;
+      color: var(--muted);
+      max-width: 54rem;
+    }
+
+    .meta {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin: 24px 0 8px;
+    }
+
+    .card {
+      padding: 14px 16px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      border-radius: 10px;
+    }
+
+    .card strong {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 9.5pt;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+
+    .banner {
+      margin: 18px 0 0;
+      padding: 14px 16px;
+      border-left: 4px solid var(--accent);
+      background: var(--accent-soft);
+      border-radius: 6px;
+    }
+
+    code,
+    pre,
+    .mono {
+      font-family: Consolas, "Courier New", monospace;
+    }
+
+    pre {
+      margin: 10px 0 16px;
+      padding: 14px 16px;
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fbfcfe;
+      font-size: 9.7pt;
+      line-height: 1.4;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0 18px;
+    }
+
+    th,
+    td {
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      vertical-align: top;
+      text-align: left;
+    }
+
+    th {
+      background: var(--panel);
+      font-size: 9.5pt;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: white;
+      font-size: 9pt;
+      white-space: nowrap;
+    }
+
+    .ok {
+      color: var(--ok);
+    }
+
+    .warn {
+      color: var(--warn);
+    }
+
+    ul {
+      margin-top: 8px;
+      padding-left: 22px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .footer {
+      margin-top: 34px;
+      color: var(--muted);
+      font-size: 9.5pt;
+    }
+
+    @page {
+      size: A4;
+      margin: 16mm;
+    }
+
+    @media print {
+      main {
+        max-width: none;
+        padding: 0;
+      }
+
+      h2,
+      h3,
+      tr,
+      pre,
+      .card,
+      .banner {
+        break-inside: avoid;
+      }
+    }
+
+    @media (max-width: 760px) {
+      main {
+        padding: 24px;
+      }
+
+      .meta,
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>MADISA Central REST API v1</h1>
+
+    <div class="meta">
+      <section class="card">
+        <strong>API Version</strong>
+        <div>OpenAPI 3.0.3 surface, spec version 1.0.0</div>
+      </section>
+      <section class="card">
+        <strong>Base Pattern</strong>
+        <div class="mono">http://&lt;host&gt;:&lt;port&gt;/api/v1</div>
+      </section>
+    </div>
+
+    <div class="banner">
+      Each REST API key is scoped to one Central client. A valid key can only read or mutate
+      that client's master database, and only for the HTTP methods granted on each resource.
+    </div>
+
+    <h2>Documentation Endpoints</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Endpoint</th>
+          <th>Method</th>
+          <th>Auth</th>
+          <th>Purpose</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="mono">/api/v1/swagger.json</td>
+          <td>GET</td>
+          <td>No</td>
+          <td>Returns the generated OpenAPI JSON specification.</td>
+        </tr>
+        <tr>
+          <td class="mono">/api/v1/docs</td>
+          <td>GET</td>
+          <td>No</td>
+          <td>Returns a hosted Swagger UI page wired to the local OpenAPI spec.</td>
+        </tr>
+        <tr>
+          <td class="mono">/api/v1/contract</td>
+          <td>GET</td>
+          <td>Yes</td>
+          <td>Returns the contract version, OpenAPI URL, compatibility policy, and HTTP transport warning.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>GET Example: OpenAPI JSON</h3>
+    <pre>{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Central REST API",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/v1/data/Sales": {
+      "get": {
+        "summary": "List Sales",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/swagger.json": {
+      "get": {
+        "summary": "OpenAPI specification",
+        "security": []
+      }
+    }
+  }
+}</pre>
+
+    <h3>GET Example: Swagger Path Entry</h3>
+    <pre>{
+  "/api/v1/swagger.json": {
+    "get": {
+      "tags": ["Documentation"],
+      "summary": "OpenAPI specification",
+      "description": "Returns this OpenAPI 3.0 JSON specification. No authentication required.",
+      "responses": {
+        "200": {
+          "description": "OpenAPI JSON"
+        }
+      },
+      "security": []
+    }
+  }
+}</pre>
+
+    <h2>Authentication</h2>
+    <p>
+      All resource endpoints require an active REST API key created from the Central admin UI.
+      The server accepts either the <span class="mono">Authorization</span> header with a raw
+      Bearer token or the <span class="mono">X-API-Key</span> header.
+    </p>
+    <div class="grid-2">
+      <section class="card">
+        <strong>Accepted Headers</strong>
+        <pre>Authorization: Bearer RK-EXAMPLE-KEY
+X-API-Key: RK-EXAMPLE-KEY</pre>
+      </section>
+      <section class="card">
+        <strong>Auth Rules</strong>
+        <ul>
+          <li>The key must exist, be active, and belong to the current client.</li>
+          <li>Permissions are checked per resource and per method: GET, POST, PUT, DELETE.</li>
+          <li>Unauthorized responses return HTTP 401 and a Bearer challenge header.</li>
+        </ul>
+      </section>
+    </div>
+
+    <h2>Resource Catalog</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Public Resource</th>
+          <th>Backing Table</th>
+          <th>Sync Tier</th>
+          <th>Write Scope</th>
+          <th>Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Sales</td>
+          <td class="mono">Sales</td>
+          <td><span class="tag">Tier 2 transactional</span></td>
+          <td>Single store required</td>
+          <td>Store-scoped operational sales data.</td>
+        </tr>
+        <tr>
+          <td>Invoices</td>
+          <td class="mono">Invoices</td>
+          <td><span class="tag">Tier 2 transactional</span></td>
+          <td>Single store required</td>
+          <td>Responses auto-embed InvoiceItems, InvoiceItemModifiers, InvoiceTaxes, InvoicePayments, and InvoiceRelations, plus verifiable company, point-of-sale, currency, and payment descriptions.</td>
+        </tr>
+        <tr>
+          <td>Articles</td>
+          <td class="mono">Articles</td>
+          <td><span class="tag">Tier 1 reference</span></td>
+          <td>All stores by default or selected stores</td>
+          <td>Responses are enriched with ProductItem, ArticleRestaurant, Allergens, and ArticleGroupModifiers with nested modifier items.</td>
+        </tr>
+        <tr>
+          <td>ArticleCategories</td>
+          <td class="mono">ArticleCategory</td>
+          <td><span class="tag">Tier 1 reference</span></td>
+          <td>All stores by default or selected stores</td>
+          <td>The public resource name maps internally to the singular table name. It includes CategoryType and ParentCategory to distinguish families and subfamilies.</td>
+        </tr>
+        <tr>
+          <td>TaxTypes</td>
+          <td class="mono">TaxTypes</td>
+          <td><span class="tag">Tier 1 reference</span></td>
+          <td>All stores by default or selected stores</td>
+          <td>Catalog that describes Articles.Tax through ID and Name.</td>
+        </tr>
+        <tr>
+          <td>TaxCategories</td>
+          <td class="mono">TaxCategories</td>
+          <td><span class="tag">Tier 1 reference</span></td>
+          <td>All stores by default or selected stores</td>
+          <td>Catalog that describes Articles.TaxCategory through ID and Description.</td>
+        </tr>
+        <tr>
+          <td>Clients</td>
+          <td class="mono">Clients</td>
+          <td><span class="tag">Tier 1 reference</span></td>
+          <td>All stores by default or selected stores</td>
+          <td>Responses merge matching fields from the shared Entitys row.</td>
+        </tr>
+        <tr>
+          <td>Companies</td>
+          <td class="mono">Company</td>
+          <td><span class="tag">Tier 1 reference</span></td>
+          <td>All stores by default or selected stores</td>
+          <td>Master companies. Their name is included on invoices as CompanyDescription.</td>
+        </tr>
+        <tr>
+          <td>PaymentMethods</td>
+          <td class="mono">PaymentMethods</td>
+          <td><span class="tag">Tier 1 reference</span></td>
+          <td>All stores by default or selected stores</td>
+          <td>Payment-method catalog. It is resolved on InvoicePayments when the row has PaymentResult and one applicable method.</td>
+        </tr>
+        <tr>
+          <td>PaymentResult</td>
+          <td class="mono">PaymentResult</td>
+          <td><span class="tag">Tier 3 operative</span></td>
+          <td>Single store required</td>
+          <td>Store-local payment terminal result data mirrored into Central.</td>
+        </tr>
+        <tr>
+          <td>RefundResult</td>
+          <td class="mono">RefundResult</td>
+          <td><span class="tag">Tier 3 operative</span></td>
+          <td>Single store required</td>
+          <td>Store-local refund terminal result data mirrored into Central.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Article Descriptive Fields</h3>
+    <table>
+      <thead>
+        <tr><th>Field</th><th>Source</th><th>Rule</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="mono">CategoryDescription, FamilyDescription, SubFamilyDescription</td><td class="mono">ArticleCategory.Description</td><td>Resolved through Articles.Category, Articles.Family, and Articles.SubFamily. Family and subfamily are ArticleCategory rows; CategoryType and ParentCategory describe the hierarchy.</td></tr>
+        <tr><td class="mono">TaxDescription</td><td class="mono">TaxTypes.Name</td><td>Resolved through Articles.Tax.</td></tr>
+        <tr><td class="mono">TaxCategoryDescription</td><td class="mono">TaxCategories.Description</td><td>Resolved through Articles.TaxCategory.</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Invoice Descriptive Fields</h3>
+    <table>
+      <thead>
+        <tr><th>Field</th><th>Source</th><th>Rule</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="mono">CompanyDescription</td><td class="mono">Company.Name</td><td>Resolved through Invoices.Company.</td></tr>
+        <tr><td class="mono">ClientDescription, ClientName, ClientVATNumber, ClientAddress</td><td class="mono">Entitys.Name, Entitys.TaxId, Entitys.TaxAddress</td><td>Resolved through Invoices.Client when present. Null client fields are filled only from Entitys.</td></tr>
+        <tr><td class="mono">PointOfSalesDescription</td><td class="mono">PointOfSales.Name</td><td>Resolved through Invoices.PointOfSales.</td></tr>
+        <tr><td class="mono">CurrencyDescription, CurrencySymbol</td><td class="mono">Currencies.Name, Currencies.Symbol</td><td>Resolved through CurrencyId, or Currency when CurrencyId is absent. Currencies is not public because its primary key is an ISO code rather than a numeric ID.</td></tr>
+        <tr><td class="mono">InvoiceItems.ItemDescription, ProductCode, Barcode</td><td class="mono">ProductItem.Description, ProductItem.ProductCode, ProductItem.Barcode</td><td>Resolved through InvoiceItems.ItemId. Description is filled only when it was null or empty.</td></tr>
+        <tr><td class="mono">InvoiceItems.UnitOfMeasure</td><td class="mono">ProductItem.Article -&gt; Articles.Units -&gt; ArticleUnits.Name</td><td>Never null: preserves the historical value, fills Name or Unity from the catalog, and uses Unidad when TPV3 has no relationship or configured unit.</td></tr>
+        <tr><td class="mono">PaymentMethodType, PaymentMethodDescription</td><td class="mono">PaymentResult, PaymentMethods</td><td>Included for each InvoicePayments row with PaymentResult. PaymentMethodDescription is emitted only when one method applies to its type and invoice currency.</td></tr>
+        <tr><td class="mono">InvoiceType, InvoiceTypeCode</td><td>TPV3 InvoiceType enum</td><td>InvoiceType returns F1 Factura, F2 Factura Simplificada, F3 Factura emitida en sustitucion de facturas simplificadas, or R1-R5 Factura Rectificativa. InvoiceTypeCode retains TPV code 1-8.</td></tr>
+        <tr><td class="mono">InvoiceStatus, InvoiceStatusCode</td><td>TPV3 InvoiceStatus enum</td><td>InvoiceStatus returns Proforma, Emitida, Pagada, Reembolsado, Anulada, Devolucion parcial, Devolucion total, or Sustituida por F.recapitulativa. InvoiceStatusCode retains source ordinal 0-7.</td></tr>
+        <tr><td class="mono">InvoiceItems.ItemStatus, ItemStatusCode</td><td>TPV3 InvoiceItemStatus enum</td><td>ItemStatus returns Activo, Reembolsado, or Anulado. ItemStatusCode retains source ordinal 0-2.</td></tr>
+        <tr><td class="mono">LineNetAmount, LineTaxAmount, LineGrossAmount</td><td>TPV3</td><td>Require persisted line amounts from TPV3. Central does not recalculate them because that can cause header rounding mismatches.</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Common Request Rules</h2>
+    <ul>
+      <li>All payloads and responses are JSON.</li>
+      <li>Write endpoints accept either a top-level object or a <span class="mono">record</span> wrapper object.</li>
+      <li>Only scalar fields that match real table columns are written.</li>
+      <li><span class="mono">ArticlesRecordWrite</span> accepts <span class="mono">Description</span> and <span class="mono">LongDescription</span>. <span class="mono">ArticleCategoriesRecordWrite</span> accepts <span class="mono">Description</span>.</li>
+      <li>Nested objects, arrays, unknown fields, <span class="mono">ID</span>, and SQL Server <span class="mono">timestamp</span>/<span class="mono">rowversion</span> columns are ignored on writes.</li>
+      <li>Collection queries support CORS with <span class="mono">GET, POST, PUT, DELETE, OPTIONS</span>.</li>
+      <li>Unknown resources return HTTP 404. Unsupported verbs return HTTP 405 with an <span class="mono">Allow</span> header. Unknown, invalid, or resource-inapplicable query parameters return HTTP 400.</li>
+    </ul>
+
+    <h2>Endpoint Patterns</h2>
+
+    <h3>1. List Records</h3>
+    <pre>GET /api/v1/data/{resource}</pre>
+    <table>
+      <thead>
+        <tr>
+          <th>Query Parameter</th>
+          <th>Required</th>
+          <th>Meaning</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="mono">storeId</td>
+          <td>No</td>
+          <td>Filters by <span class="mono">STOREId</span> when that column exists.</td>
+        </tr>
+        <tr>
+          <td class="mono">offset</td>
+          <td>No</td>
+          <td>Pagination offset. Default <span class="mono">0</span>.</td>
+        </tr>
+        <tr>
+          <td class="mono">limit</td>
+          <td>No</td>
+          <td>Page size. Default <span class="mono">100</span>, max <span class="mono">1000</span>.</td>
+        </tr>
+        <tr>
+          <td class="mono">from</td>
+          <td>No</td>
+          <td>ISO-8601 lower date bound. Invoices use IssueDate. A resource without a compatible date column returns HTTP 400.</td>
+        </tr>
+        <tr>
+          <td class="mono">to</td>
+          <td>No</td>
+          <td>ISO-8601 upper date bound. A date without a time includes the whole day: <span class="mono">to=2026-09-01</span> excludes data from 2026-09-02 00:00:00.</td>
+        </tr>
+        <tr>
+          <td class="mono">sinceId</td>
+          <td>No</td>
+          <td>Stable primary-key cursor: returns rows with <span class="mono">ID &gt; sinceId</span>. Use with <span class="mono">orderBy=ID&amp;order=ASC</span>.</td>
+        </tr>
+        <tr>
+          <td class="mono">modifiedSince</td>
+          <td>No</td>
+          <td>Exclusive ISO 8601 timestamp. Invoices use IssueDate; other resources use ModifiedSince, SourceLastModified, or UpdatedAt. Returns HTTP 400 when no applicable timestamp column exists.</td>
+        </tr>
+        <tr>
+          <td class="mono">articleCode, barcode</td>
+          <td>No</td>
+          <td>Exact equality on ArticleCode/ArticleId and Barcode/EanCode when present on the resource.</td>
+        </tr>
+        <tr>
+          <td class="mono">taxId</td>
+          <td>No</td>
+          <td>Exact equality on <span class="mono">Entitys.TaxId</span> for the Clients resource.</td>
+        </tr>
+        <tr>
+          <td class="mono">series, invoiceNumber, invoiceStatus</td>
+          <td>No</td>
+          <td>Exact equality on the corresponding Invoices columns.</td>
+        </tr>
+        <tr>
+          <td class="mono">orderBy</td>
+          <td>No</td>
+          <td>Column used for ordering. A nonexistent name returns HTTP 400.</td>
+        </tr>
+        <tr>
+          <td class="mono">order</td>
+          <td>No</td>
+          <td><span class="mono">asc</span> or <span class="mono">desc</span>. Default is ascending; another value returns HTTP 400.</td>
+        </tr>
+      </tbody>
+    </table>
+    <pre>{
+  "table": "Sales",
+  "data": [
+    {
+      "ID": "1",
+      "SaleDate": "2026-05-07 18:21:33.617",
+      "SaleNumber": null,
+      "InvoiceNumber": "T-001-S-1",
+      "InvoiceId": "1",
+      "ProductItem": null,
+      "Article": null,
+      "ArticleCode": "0002-0002",
+      "ArticleDescription": "Agua Sin Gas",
+      "CategoryDescription": "Bebidas Frias",
+      "Quantity": "1.0000",
+      "UnitPrice": "2.8000",
+      "UnitCost": null,
+      "Discount": ".0000",
+      "DiscountPercentage": ".0000",
+      "DiscountPercentageTicket": null,
+      "DiscountAmountTicket": null,
+      "TaxType": null,
+      "TaxRate": ".1000",
+      "TableNumber": "102",
+      "DiningArea": "Sala principal",
+      "OrderNumber": "",
+      "IsDividedPayment": "1",
+      "PaymentIndex": "1",
+      "AllocationPercentage": null,
+      "IsAllocatedSale": null,
+      "TotalDivisions": null,
+      "Operator": "1",
+      "OperatorName": "Gerente TPV",
+      "PaymentMethod": "Cash",
+      "PaymentDate": "2026-05-07 18:21:33.617",
+      "IsPaid": "1",
+      "Comments": "Pago dividido 1 de 3 - total: €12.10 - Cash",
+      "Modifiers": null,
+      "IsCancelled": "0",
+      "CancelledDate": null,
+      "CancelReason": null,
+      "SessionId": null,
+      "SessionStart": null,
+      "DeviceId": "T-001",
+      "DeviceName": "T-001",
+      "CreatedAt": "2026-05-07 18:21:33.617",
+      "CreatedBy": null,
+      "STOREId": "S1",
+      "AccountDate": "2026-05-07",
+      "FamilyDescription": null,
+      "SubCategoryDescription": "Bebidas",
+      "Turn": "1"
+    },
+    {
+      "ID": "2",
+      "SaleDate": "2026-05-07 18:21:33.627",
+      "SaleNumber": null,
+      "InvoiceNumber": "T-001-S-1",
+      "InvoiceId": "1",
+      "ProductItem": null,
+      "Article": null,
+      "ArticleCode": "0003-0008",
+      "ArticleDescription": "Tucan Tropical",
+      "CategoryDescription": "Bebidas Frias",
+      "Quantity": "1.0000",
+      "UnitPrice": "7.5000",
+      "UnitCost": null,
+      "Discount": ".0000",
+      "DiscountPercentage": ".0000",
+      "DiscountPercentageTicket": null,
+      "DiscountAmountTicket": null,
+      "TaxType": null,
+      "TaxRate": ".1000",
+      "TableNumber": "102",
+      "DiningArea": "Sala principal",
+      "OrderNumber": "",
+      "IsDividedPayment": "1",
+      "PaymentIndex": "1",
+      "AllocationPercentage": null,
+      "IsAllocatedSale": null,
+      "TotalDivisions": null,
+      "Operator": "1",
+      "OperatorName": "Gerente TPV",
+      "PaymentMethod": "Cash",
+      "PaymentDate": "2026-05-07 18:21:33.627",
+      "IsPaid": "1",
+      "Comments": "Pago dividido 1 de 3 - total: €12.10 - Cash",
+      "Modifiers": null,
+      "IsCancelled": "0",
+      "CancelledDate": null,
+      "CancelReason": null,
+      "SessionId": null,
+      "SessionStart": null,
+      "DeviceId": "T-001",
+      "DeviceName": "T-001",
+      "CreatedAt": "2026-05-07 18:21:33.627",
+      "CreatedBy": null,
+      "STOREId": "S1",
+      "AccountDate": "2026-05-07",
+      "FamilyDescription": null,
+      "SubCategoryDescription": "Smoothies",
+      "Turn": "1"
+    },
+    {
+      "ID": "3",
+      "SaleDate": "2026-05-07 18:21:33.633",
+      "SaleNumber": null,
+      "InvoiceNumber": "T-001-S-1",
+      "InvoiceId": "1",
+      "ProductItem": null,
+      "Article": null,
+      "ArticleCode": "0026-0243",
+      "ArticleDescription": "Canelon Aguacate",
+      "CategoryDescription": "Comida",
+      "Quantity": "1.0000",
+      "UnitPrice": "26.0000",
+      "UnitCost": null,
+      "Discount": ".0000",
+      "DiscountPercentage": ".0000",
+      "DiscountPercentageTicket": null,
+      "DiscountAmountTicket": null,
+      "TaxType": null,
+      "TaxRate": ".1000",
+      "TableNumber": "102",
+      "DiningArea": "Sala principal",
+      "OrderNumber": "",
+      "IsDividedPayment": "1",
+      "PaymentIndex": "1",
+      "AllocationPercentage": null,
+      "IsAllocatedSale": null,
+      "TotalDivisions": null,
+      "Operator": "1",
+      "OperatorName": "Gerente TPV",
+      "PaymentMethod": "Cash",
+      "PaymentDate": "2026-05-07 18:21:33.633",
+      "IsPaid": "1",
+      "Comments": "Pago dividido 1 de 3 - total: €12.10 - Cash",
+      "Modifiers": null,
+      "IsCancelled": "0",
+      "CancelledDate": null,
+      "CancelReason": null,
+      "SessionId": null,
+      "SessionStart": null,
+      "DeviceId": "T-001",
+      "DeviceName": "T-001",
+      "CreatedAt": "2026-05-07 18:21:33.633",
+      "CreatedBy": null,
+      "STOREId": "S1",
+      "AccountDate": "2026-05-07",
+      "FamilyDescription": null,
+      "SubCategoryDescription": "Entrantes",
+      "Turn": "1"
+    }
+  ],
+  "totalCount": 3,
+  "offset": 0,
+  "limit": 100,
+  "orderBy": "ID",
+  "order": "ASC",
+  "filteredByStore": "S1"
+}</pre>
+    <h3>GET Example from Swagger JSON: Collection Endpoint</h3>
+    <pre>{
+  "/api/v1/data/Sales": {
+    "get": {
+      "tags": ["Sales"],
+      "summary": "List Sales",
+      "parameters": [
+        {"name": "storeId", "in": "query", "schema": {"type": "string"}},
+        {"name": "offset", "in": "query", "schema": {"type": "string"}},
+        {"name": "limit", "in": "query", "schema": {"type": "string"}},
+        {"name": "from", "in": "query", "schema": {"type": "string"}},
+        {"name": "to", "in": "query", "schema": {"type": "string"}},
+        {"name": "orderBy", "in": "query", "schema": {"type": "string"}},
+        {"name": "order", "in": "query", "schema": {"type": "string"}}
+      ],
+      "responses": {
+        "200": {
+          "description": "Paginated list of records"
+        }
+      }
+    }
+  }
+}</pre>
+
+    <h3>2. Get One Record</h3>
+    <pre>GET /api/v1/data/{resource}/{id}</pre>
+    <p>
+      Returns one row by primary key. Invoice, article, and client reads carry the same response enrichment rules as collection queries.
+    </p>
+    <pre>{
+  "table": "Invoices",
+  "record": {
+    "ID": "2",
+    "InvoiceId": null,
+    "Series": "T-001-S",
+    "InvoiceNumber": "T-001-S-2",
+    "InvoiceType": "F2 Factura Simplificada",
+    "InvoiceTypeCode": "2",
+    "InvoiceStatus": "Reembolsado",
+    "InvoiceStatusCode": "3",
+    "IssueDate": "2026-05-07 18:21:39.250",
+    "TaxDate": "2026-05-07 18:21:39.250",
+    "CurrencyId": "EUR",
+    "ExchangeRate": "1.0000",
+    "Description": null,
+    "Comments": "Pagos: €12.10 Efectivo, €12.10 Efectivo - Total: €12.10",
+    "CompanyId": "1",
+    "CompanyVATNumber": "B12345678",
+    "CompanyLegalName": "MADISA TEST S.L",
+    "CompanyAddress": "C/TEST 1234",
+    "ClientId": null,
+    "ClientVATNumber": null,
+    "ClientName": null,
+    "ClientAddress": null,
+    "PointOfSalesId": null,
+    "Subtotal": "36.3000",
+    "Discounts": ".0000",
+    "TaxableBase": "33.0000",
+    "Total": "36.3000",
+    "Company": "1",
+    "Client": null,
+    "PointOfSales": null,
+    "Currency": null,
+    "STOREId": "S1",
+    "TERMId": "T-001",
+    "AccountDate": "2026-05-07",
+    "Turn": "1",
+    "InvoiceItems": [
+      {
+        "ID": "4",
+        "ItemId": "14",
+        "Invoice": "2",
+        "ItemStatus": "1",
+        "Description": "Agua Sin Gas",
+        "Quantity": "1.0000",
+        "UnitOfMeasure": null,
+        "UnitPrice": "2.8000",
+        "DiscountPercentage": ".0000",
+        "DiscountAmount": ".0000",
+        "ArticleCode": "0002-0002",
+        "TaxRate": ".1000",
+        "TaxTypeId": "2",
+        "TaxType": "IVA 10%",
+        "WeightQuantity": null,
+        "WeightUnitName": null,
+        "WeightDecimals": null,
+        "WeightUnitPrice": null,
+        "STOREId": "S1",
+        "TERMId": "T-001",
+        "ModifiersApplyPerUnit": "1"
+      },
+      {
+        "ID": "5",
+        "ItemId": "15",
+        "Invoice": "2",
+        "ItemStatus": "1",
+        "Description": "Tucan Tropical",
+        "Quantity": "1.0000",
+        "UnitOfMeasure": null,
+        "UnitPrice": "7.5000",
+        "DiscountPercentage": ".0000",
+        "DiscountAmount": ".0000",
+        "ArticleCode": "0003-0008",
+        "TaxRate": ".1000",
+        "TaxTypeId": "2",
+        "TaxType": "IVA 10%",
+        "WeightQuantity": null,
+        "WeightUnitName": null,
+        "WeightDecimals": null,
+        "WeightUnitPrice": null,
+        "STOREId": "S1",
+        "TERMId": "T-001",
+        "ModifiersApplyPerUnit": "1"
+      },
+      {
+        "ID": "6",
+        "ItemId": "16",
+        "Invoice": "2",
+        "ItemStatus": "1",
+        "Description": "Canelon Aguacate",
+        "Quantity": "1.0000",
+        "UnitOfMeasure": null,
+        "UnitPrice": "26.0000",
+        "DiscountPercentage": ".0000",
+        "DiscountAmount": ".0000",
+        "ArticleCode": "0026-0243",
+        "TaxRate": ".1000",
+        "TaxTypeId": "2",
+        "TaxType": "IVA 10%",
+        "WeightQuantity": null,
+        "WeightUnitName": null,
+        "WeightDecimals": null,
+        "WeightUnitPrice": null,
+        "STOREId": "S1",
+        "TERMId": "T-001",
+        "ModifiersApplyPerUnit": "1"
+      }
+    ],
+    "InvoiceTaxes": [
+      {
+        "ID": "2",
+        "TaxId": null,
+        "Invoice": "2",
+        "TaxTypeId": "2",
+        "TaxType": "IVA 10%",
+        "TaxRate": ".1000",
+        "TaxBase": "33.0000",
+        "TaxAmount": "3.3000",
+        "STOREId": "S1",
+        "TERMId": "T-001"
+      }
+    ],
+    "InvoicePayments": [
+      {
+        "ID": "2",
+        "Invoice": "2",
+        "PaymentResult": "2",
+        "Amount": "12.1000",
+        "PaymentDate": "2026-05-07 18:21:35.613",
+        "Notes": "Pago parcial",
+        "STOREId": "S1",
+        "TERMId": "T-001"
+      },
+      {
+        "ID": "3",
+        "Invoice": "2",
+        "PaymentResult": "3",
+        "Amount": "12.1000",
+        "PaymentDate": "2026-05-07 18:21:39.230",
+        "Notes": "Pago final",
+        "STOREId": "S1",
+        "TERMId": "T-001"
+      }
+    ],
+    "InvoiceRelations": [],
+    "InvoiceItemModifiers": []
+  }
+}</pre>
+    <h3>GET Example from Swagger JSON: Single Record Endpoint</h3>
+    <pre>{
+  "/api/v1/data/Invoices/{id}": {
+    "get": {
+      "tags": ["Invoices"],
+      "summary": "Get single Invoices by ID",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {"type": "integer"},
+          "description": "Primary key (ID) of the record"
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Single record"
+        },
+        "404": {
+          "$ref": "#/components/responses/NotFound"
+        }
+      }
+    }
+  }
+}</pre>
+
+    <h3>3. Create One Record</h3>
+    <pre>POST /api/v1/data/{resource}</pre>
+    <p>
+      For non-reference resources, the request must resolve to exactly one store through
+      <span class="mono">storeId</span>, <span class="mono">STOREId</span>, or
+      <span class="mono">targetStoreId</span>. If the resource table supports a store column and the payload omits it,
+      the server injects the resolved store ID before insert.
+    </p>
+    <pre>POST /api/v1/data/Articles?targetStoreIds=MAD-01,MAD-02
+Authorization: Bearer RK-EXAMPLE-KEY
+Content-Type: application/json
+Idempotency-Key: erp-import-articles-20260904-0001
+
+{
+  "record": {
+    "ArticleId": "SEASONAL-COFFEE",
+    "Description": "Limited release",
+    "ProductItem": [
+      {"ProductCode": "SEASONAL-COFFEE", "SalePrice": 4.25}
+    ]
+  }
+}</pre>
+    <p>
+      On POST Articles, <span class="mono">ProductItem</span> accepts an object or a list of objects.
+      The server creates each item with <span class="mono">Article</span> set to the new article ID in the same transaction;
+      set the item price with <span class="mono">SalePrice</span>. Each item is also queued for downstream fan-out.
+      The API key needs POST permission for Articles; nested ProductItem rows inherit that permission.
+      Nested ProductItem writes are supported on POST only; ProductItem is not a standalone REST resource.
+    </p>
+    <p>
+      <span class="mono">Idempotency-Key</span> is required for POST and is scoped to a resource. Repeating the same key and body returns the original creation with <span class="mono">Idempotent-Replay: true</span>; reusing it with a different body returns HTTP 409.
+    </p>
+    <pre>{
+  "table": "Articles",
+  "id": 9001,
+  "record": {
+    "ID": 9001,
+    "ArticleId": "SEASONAL-COFFEE",
+    "ProductItem": [{"ID": 4401, "Article": 9001, "SalePrice": 4.25}]
+  },
+  "fanout": {
+    "queued": true,
+    "transport": "central_downstream_outbox",
+    "targetStoreIds": ["MAD-01", "MAD-02"]
+  },
+  "productItemFanout": [{
+    "queued": true,
+    "transport": "central_downstream_outbox",
+    "targetStoreIds": ["MAD-01", "MAD-02"]
+  }]
+}</pre>
+
+    <h3>4. Update One Record</h3>
+    <pre>PUT /api/v1/data/{resource}/{id}</pre>
+    <p>
+      The update body follows the same rules as create. For store-scoped tables, the store can come from the request,
+      the payload, or the existing row already stored in the master database.
+    </p>
+    <pre>PUT /api/v1/data/Sales/501?targetStoreId=MAD-01
+Authorization: Bearer RK-EXAMPLE-KEY
+Content-Type: application/json
+
+{
+  "Status": "closed"
+}</pre>
+
+    <h3>5. Delete One Record</h3>
+    <pre>DELETE /api/v1/data/{resource}/{id}</pre>
+    <p>
+      Deletes by primary key and returns a fan-out summary. For non-reference resources, the request still needs a single-store scope if the row itself does not already contain a usable store identifier.
+    </p>
+    <pre>{
+  "table": "Sales",
+  "id": 501,
+  "deleted": true,
+  "fanout": {
+    "queued": true,
+    "transport": "central_downstream_outbox",
+    "targetStoreIds": ["MAD-01"]
+  }
+}</pre>
+
+    <h2>Fan-out and Store Scope</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Resource Class</th>
+          <th>Expected Scope</th>
+          <th>How the Server Behaves</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Reference resources</td>
+          <td>Zero or more target stores</td>
+          <td>If <span class="mono">targetStoreIds</span> is omitted, the write fans out to all other stores for the client. If present, fan-out is narrowed to the supplied store set.</td>
+        </tr>
+        <tr>
+          <td>Transactional or operative resources</td>
+          <td>Exactly one store</td>
+          <td>The request must resolve to one store by query string, payload, or existing row data. Unscoped writes are rejected with HTTP 400.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>Error Model</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Status</th>
+          <th>Typical Trigger</th>
+          <th>Example Body</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>400</td>
+          <td>Malformed JSON, no writable fields, invalid table name, or missing store scope.</td>
+          <td class="mono">{"error":"Store scope required"}</td>
+        </tr>
+        <tr>
+          <td>401</td>
+          <td>Missing, inactive, foreign-client, or invalid API key.</td>
+          <td class="mono">{"error":"Invalid API key"}</td>
+        </tr>
+        <tr>
+          <td>403</td>
+          <td>The key lacks permission for the requested method on the resource.</td>
+          <td class="mono">{"error":"Forbidden"}</td>
+        </tr>
+        <tr>
+          <td>404</td>
+          <td>Unknown resource, missing table, or missing row.</td>
+          <td class="mono">{"error":"Record not found"}</td>
+        </tr>
+        <tr>
+          <td>405</td>
+          <td>HTTP method is not allowed for the matched route.</td>
+          <td class="mono">{"error":"Method not allowed"}</td>
+        </tr>
+        <tr>
+          <td>500</td>
+          <td>Database or server-side execution failure.</td>
+          <td class="mono">{"error":"Internal server error"}</td>
+        </tr>
+        <tr>
+          <td>503</td>
+          <td>Master database provider is unavailable.</td>
+          <td class="mono">{"error":"Master database not available"}</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>Operational Notes</h2>
+    <ul>
+      <li class="ok">Collection reads are paginated and default to 100 records.</li>
+      <li class="ok">The same REST service exposes a self-hosted OpenAPI JSON document for tool integration.</li>
+      <li class="warn">Single-record lookups are always by numeric primary key <span class="mono">ID</span>.</li>
+      <li class="warn">Write fan-out success is reported separately from the database write itself through the <span class="mono">fanout</span> block.</li>
+    </ul>
+
+    <p class="footer">
+      Source basis: implemented REST handlers and OpenAPI builder in the Central sync server.
+    </p>
+  </main>
+</body>
+</html>
